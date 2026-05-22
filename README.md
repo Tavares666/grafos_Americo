@@ -274,20 +274,3 @@ Cada programa demonstra:
 4. **Algoritmo Dijkstra**: Requer pesos positivos
 5. **Desalocação de Memória**: As implementações com lista dinâmica precisam de `liberaGrafo()`
 
----
-
-## 🔧 Possíveis Extensões
-
-- Implementar algoritmo de Floyd-Warshall para todos os caminhos mínimos
-- Adicionar detecção de ciclos
-- Implementar componentes fortemente conexas
-- Adicionar ordenação topológica
-- Implementar algoritmo de Bellman-Ford (para arestas negativas)
-- Implementar Árvore Geradora Mínima (Kruskal/Prim)
-
----
-
-**Autor:** Aula 06 - Estrutura de Dados e Algoritmos
-**Linguagem:** C
-**Data de Criação:** 2024
-"# grafos_Americo"  
