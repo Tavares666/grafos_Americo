@@ -1,0 +1,282 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define MAX_VERTICES 100
+#define true 1
+#define false 0
+
+typedef int bool;
+
+// Nó da lista de adjacências
+typedef struct No {
+    int vertice;
+    struct No* proximo;
+} No;
+
+// Estrutura para Grafo não ponderado não direcional com Lista de Adjacências
+typedef struct {
+    int numVertices;
+    int numArestas;
+    No** listaAdjacencia;
+} Grafo;
+
+// Inicializa o grafo
+bool inicializaGrafo(Grafo* g, int vertices) {
+    if (g == NULL || vertices < 1 || vertices > MAX_VERTICES)
+        return false;
+    
+    g->numVertices = vertices;
+    g->numArestas = 0;
+    g->listaAdjacencia = (No**)malloc(vertices * sizeof(No*));
+    
+    for (int i = 0; i < vertices; i++) {
+        g->listaAdjacencia[i] = NULL;
+    }
+    
+    return true;
+}
+
+// Verifica se existe aresta
+bool existeAresta(Grafo* g, int u, int v) {
+    if (g == NULL || u < 0 || u >= g->numVertices || v < 0 || v >= g->numVertices)
+        return false;
+    
+    No* atual = g->listaAdjacencia[u];
+    while (atual != NULL) {
+        if (atual->vertice == v)
+            return true;
+        atual = atual->proximo;
+    }
+    return false;
+}
+
+// Adiciona uma aresta ao grafo
+bool adicionaAresta(Grafo* g, int u, int v) {
+    if (g == NULL || u < 0 || u >= g->numVertices || v < 0 || v >= g->numVertices)
+        return false;
+    
+    if (u == v)  // Evita auto-loops
+        return false;
+    
+    if (existeAresta(g, u, v))  // Aresta já existe
+        return false;
+    
+    // Adiciona v à lista de u
+    No* novoNo = (No*)malloc(sizeof(No));
+    if (novoNo == NULL)
+        return false;
+    
+    novoNo->vertice = v;
+    novoNo->proximo = g->listaAdjacencia[u];
+    g->listaAdjacencia[u] = novoNo;
+    
+    // Adiciona u à lista de v (não direcional)
+    novoNo = (No*)malloc(sizeof(No));
+    if (novoNo == NULL)
+        return false;
+    
+    novoNo->vertice = u;
+    novoNo->proximo = g->listaAdjacencia[v];
+    g->listaAdjacencia[v] = novoNo;
+    
+    g->numArestas++;
+    return true;
+}
+
+// Remove uma aresta
+bool removeAresta(Grafo* g, int u, int v) {
+    if (g == NULL || u < 0 || u >= g->numVertices || v < 0 || v >= g->numVertices)
+        return false;
+    
+    if (!existeAresta(g, u, v))
+        return false;
+    
+    // Remove v da lista de u
+    No* atual = g->listaAdjacencia[u];
+    No* anterior = NULL;
+    
+    while (atual != NULL && atual->vertice != v) {
+        anterior = atual;
+        atual = atual->proximo;
+    }
+    
+    if (atual != NULL) {
+        if (anterior == NULL)
+            g->listaAdjacencia[u] = atual->proximo;
+        else
+            anterior->proximo = atual->proximo;
+        free(atual);
+    }
+    
+    // Remove u da lista de v
+    atual = g->listaAdjacencia[v];
+    anterior = NULL;
+    
+    while (atual != NULL && atual->vertice != u) {
+        anterior = atual;
+        atual = atual->proximo;
+    }
+    
+    if (atual != NULL) {
+        if (anterior == NULL)
+            g->listaAdjacencia[v] = atual->proximo;
+        else
+            anterior->proximo = atual->proximo;
+        free(atual);
+    }
+    
+    g->numArestas--;
+    return true;
+}
+
+// Retorna o grau do vértice
+int grauVertice(Grafo* g, int v) {
+    if (g == NULL || v < 0 || v >= g->numVertices)
+        return -1;
+    
+    int grau = 0;
+    No* atual = g->listaAdjacencia[v];
+    
+    while (atual != NULL) {
+        grau++;
+        atual = atual->proximo;
+    }
+    
+    return grau;
+}
+
+// Busca em Profundidade (DFS)
+void dfs(Grafo* g, int v, bool visitado[]) {
+    if (g == NULL)
+        return;
+    
+    visitado[v] = true;
+    printf("%d ", v);
+    
+    No* atual = g->listaAdjacencia[v];
+    while (atual != NULL) {
+        if (!visitado[atual->vertice]) {
+            dfs(g, atual->vertice, visitado);
+        }
+        atual = atual->proximo;
+    }
+}
+
+// Busca em Largura (BFS)
+void bfs(Grafo* g, int inicio) {
+    if (g == NULL || inicio < 0 || inicio >= g->numVertices)
+        return;
+    
+    bool visitado[MAX_VERTICES];
+    int fila[MAX_VERTICES];
+    int inicio_fila = 0, fim_fila = 0;
+    
+    for (int i = 0; i < g->numVertices; i++)
+        visitado[i] = false;
+    
+    visitado[inicio] = true;
+    fila[fim_fila++] = inicio;
+    
+    while (inicio_fila < fim_fila) {
+        int v = fila[inicio_fila++];
+        printf("%d ", v);
+        
+        No* atual = g->listaAdjacencia[v];
+        while (atual != NULL) {
+            if (!visitado[atual->vertice]) {
+                visitado[atual->vertice] = true;
+                fila[fim_fila++] = atual->vertice;
+            }
+            atual = atual->proximo;
+        }
+    }
+}
+
+// Exibe o grafo
+void exibeGrafo(Grafo* g) {
+    if (g == NULL)
+        return;
+    
+    printf("\n=== Grafo não ponderado não direcional - Lista de Adjacências ===\n");
+    printf("Vértices: %d | Arestas: %d\n\n", g->numVertices, g->numArestas);
+    
+    printf("Lista de Adjacências:\n");
+    for (int i = 0; i < g->numVertices; i++) {
+        printf("Vértice %d: ", i);
+        No* atual = g->listaAdjacencia[i];
+        while (atual != NULL) {
+            printf("%d ", atual->vertice);
+            atual = atual->proximo;
+        }
+        printf("\n");
+    }
+}
+
+// Libera a memória do grafo
+void liberaGrafo(Grafo* g) {
+    if (g == NULL)
+        return;
+    
+    for (int i = 0; i < g->numVertices; i++) {
+        No* atual = g->listaAdjacencia[i];
+        while (atual != NULL) {
+            No* temp = atual;
+            atual = atual->proximo;
+            free(temp);
+        }
+    }
+    free(g->listaAdjacencia);
+}
+
+// Programa principal
+int main() {
+    Grafo g;
+    
+    if (!inicializaGrafo(&g, 5)) {
+        printf("Erro ao inicializar grafo!\n");
+        return 1;
+    }
+    
+    printf("=== GRAFO 2: Não Ponderado, Não Direcional - Lista de Adjacências ===\n\n");
+    
+    // Adiciona arestas
+    printf("Adicionando arestas...\n");
+    adicionaAresta(&g, 0, 1);
+    adicionaAresta(&g, 0, 4);
+    adicionaAresta(&g, 1, 2);
+    adicionaAresta(&g, 1, 3);
+    adicionaAresta(&g, 2, 3);
+    adicionaAresta(&g, 3, 4);
+    
+    exibeGrafo(&g);
+    
+    printf("\n--- Graus dos vértices ---\n");
+    for (int i = 0; i < g.numVertices; i++) {
+        printf("Vértice %d: grau %d\n", i, grauVertice(&g, i));
+    }
+    
+    printf("\n--- Testes de aresta ---\n");
+    printf("Existe aresta (0,1)? %s\n", existeAresta(&g, 0, 1) ? "Sim" : "Não");
+    printf("Existe aresta (0,2)? %s\n", existeAresta(&g, 0, 2) ? "Sim" : "Não");
+    
+    printf("\n--- Busca em Profundidade (DFS) a partir do vértice 0 ---\n");
+    bool visitado[MAX_VERTICES];
+    for (int i = 0; i < g.numVertices; i++)
+        visitado[i] = false;
+    dfs(&g, 0, visitado);
+    printf("\n");
+    
+    printf("\n--- Busca em Largura (BFS) a partir do vértice 0 ---\n");
+    bfs(&g, 0);
+    printf("\n");
+    
+    printf("\n--- Removendo aresta (1, 3) ---\n");
+    removeAresta(&g, 1, 3);
+    printf("Existe aresta (1,3)? %s\n", existeAresta(&g, 1, 3) ? "Sim" : "Não");
+    
+    exibeGrafo(&g);
+    
+    liberaGrafo(&g);
+    return 0;
+}
